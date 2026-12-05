@@ -40,7 +40,7 @@ BAK = ".pre-iosproj.bak"
 
 BUNDLE_ID = "com.dongman.gongheguo"
 TEAM_ID = "TEAM_ID"
-DEPLOY = "13.0"
+DEPLOY = "15.0"
 MARKETING = "2.4.7"
 BUILD_NUM = "20407"
 ENTITLEMENTS_REL = "Runner/Runner.entitlements"
@@ -397,9 +397,9 @@ def apply_pbxproj(text: str) -> str:
 # --------------------------------------------------------------------------
 PODFILE_PLATFORM_OLD = (
     "# Uncomment this line to define a global platform for your project\n"
-    "# platform :ios, '13.0'\n"
+    "# platform :ios, '15.0'\n"
 )
-PODFILE_PLATFORM_NEW = "# Global iOS deployment target\nplatform :ios, '13.0'\n"
+PODFILE_PLATFORM_NEW = "# Global iOS deployment target\nplatform :ios, '15.0'\n"
 
 
 def apply_podfile(text: str) -> str:
@@ -407,7 +407,7 @@ def apply_podfile(text: str) -> str:
         if PODFILE_PLATFORM_OLD in text:
             text = text.replace(PODFILE_PLATFORM_OLD, PODFILE_PLATFORM_NEW, 1)
         elif re.search(r"(?m)^#\s*platform\s*:ios", text):
-            text = re.sub(r"(?m)^#\s*platform\s*:ios[^\n]*$", "platform :ios, '13.0'", text, count=1)
+            text = re.sub(r"(?m)^#\s*platform\s*:ios[^\n]*$", "platform :ios, '15.0'", text, count=1)
         else:
             text = PODFILE_PLATFORM_NEW + text
     if "CODE_SIGNING_ALLOWED" not in text:
@@ -420,7 +420,7 @@ def apply_podfile(text: str) -> str:
             eol.join([
                 ind + "target.build_configurations.each do |config|",
                 ind + "  config.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'",
-                ind + "  config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '13.0'",
+                ind + "  config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'",
                 ind + "end",
             ])
             + eol
@@ -674,10 +674,10 @@ def cmd_verify(project_root: Path):
 
     # --- 3. Podfile ---
     pod = P["podfile"].read_bytes().decode("utf-8") if P["podfile"].exists() else ""
-    chk("[Podfile] platform :ios, '13.0' 生效", bool(re.search(r"(?m)^\s*platform\s+:ios\s*,\s*'13\.0'\s*$", pod)))
+    chk("[Podfile] platform :ios, '15.0' 生效", bool(re.search(r"(?m)^\s*platform\s+:ios\s*,\s*'13\.0'\s*$", pod)))
     post = pod[pod.find("post_install do |installer|") :] if "post_install do |installer|" in pod else ""
     chk("[Podfile] post_install 设置 CODE_SIGNING_ALLOWED = NO", "config.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'" in post)
-    chk("[Podfile] post_install 设置 IPHONEOS_DEPLOYMENT_TARGET = 13.0", "config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '13.0'" in post)
+    chk("[Podfile] post_install 设置 IPHONEOS_DEPLOYMENT_TARGET = 15.0", "config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'" in post)
     chk("[Podfile] post_install 遍历 target.build_configurations", "target.build_configurations.each do |config|" in post)
     for token in ("flutter_ios_podfile_setup", "require File.expand_path", "podhelper",
                   "flutter_install_all_ios_pods", "use_frameworks!", "target 'Runner' do",
@@ -704,7 +704,7 @@ def cmd_verify(project_root: Path):
     try:
         d = plistlib.loads(P["appframework"].read_bytes())
         chk("[AppFramework] XML plist 解析成功", True)
-        chk("[AppFramework] MinimumOSVersion = 13.0", d.get("MinimumOSVersion") == DEPLOY, "实际=%r" % d.get("MinimumOSVersion"))
+        chk("[AppFramework] MinimumOSVersion = 15.0", d.get("MinimumOSVersion") == DEPLOY, "实际=%r" % d.get("MinimumOSVersion"))
         chk("[AppFramework] CFBundleIdentifier 保留", d.get("CFBundleIdentifier") == "io.flutter.flutter.app", "实际=%r" % d.get("CFBundleIdentifier"))
         for key in ("CFBundleExecutable", "CFBundleName", "CFBundlePackageType",
                     "CFBundleShortVersionString", "CFBundleVersion", "CFBundleInfoDictionaryVersion"):

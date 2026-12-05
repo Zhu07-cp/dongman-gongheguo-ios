@@ -160,7 +160,7 @@ def build_info_plist_bytes(original_bytes):
     data["CFBundleName"] = BRAND
     data["CFBundleIdentifier"] = "$(PRODUCT_BUNDLE_IDENTIFIER)"
 
-    # [2] 部署目标由 pbxproj 的 IPHONEOS_DEPLOYMENT_TARGET = 13.0 控制，plist 不重复硬写
+    # [2] 部署目标由 pbxproj 的 IPHONEOS_DEPLOYMENT_TARGET = 15.0 控制，plist 不重复硬写
     data.pop("MinimumOSVersion", None)
     data.pop("LSMinimumSystemVersion", None)
     data.setdefault("CFBundleInfoDictionaryVersion", "6.0")
@@ -381,11 +381,11 @@ def cmd_verify(root):
           "CFBundleIdentifier == $(PRODUCT_BUNDLE_IDENTIFIER)",
           repr(plist.get("CFBundleIdentifier")))
 
-    # ---- [2] 最低系统版本 13.0 ----------------------------------------------
-    print("[2] 最低系统版本 13.0（pbxproj 控制，plist 不重复硬写）")
+    # ---- [2] 最低系统版本 15.0 ----------------------------------------------
+    print("[2] 最低系统版本 15.0（pbxproj 控制，plist 不重复硬写）")
     targets = _pbx_deployment_targets(root)
-    ck.ok(bool(targets) and set(targets) == {"13.0"},
-          "pbxproj 所有 IPHONEOS_DEPLOYMENT_TARGET == 13.0",
+    ck.ok(bool(targets) and set(targets) == {"15.0"},
+          "pbxproj 所有 IPHONEOS_DEPLOYMENT_TARGET == 15.0",
           "共 %d 处, 取值 %s" % (len(targets), sorted(set(targets))))
     ck.ok("MinimumOSVersion" not in plist and "LSMinimumSystemVersion" not in plist,
           "plist 未硬写 MinimumOSVersion / LSMinimumSystemVersion")

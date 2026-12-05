@@ -7,7 +7,7 @@
 | 品牌显示名 | 动漫共和国 |
 | Bundle ID | com.dongman.gongheguo |
 | 版本 / build | 2.4.7 / 20407 |
-| 最低系统 | iOS 13.0 |
+| 最低系统 | iOS 15.0 |
 | 设备家族 | iPhone + iPad (TARGETED_DEVICE_FAMILY = 1,2) |
 | Flutter / Dart | 3.50.1 / 3.14.0 |
 | 工程路径 (本机) | D:/kazumi_toolchain/proj |
@@ -23,8 +23,8 @@ pubspec.yaml 中 `version: 2.4.7+20407`，`flutter:` 段声明 `assets/preset/`�
 
 | 脚本 | 目标文件 | 产物内容 |
 | --- | --- | --- |
-| ios_plist_patch.py | ios/Runner/Info.plist | CFBundleDisplayName=动漫共和国；CFBundleIdentifier=com.dongman.gongheguo；MinimumOSVersion=13.0；CFBundleShortVersionString=2.4.7；CFBundleVersion=20407；ITSAppUsesNonExemptEncryption=false；NSAppTransportSecurity.NSAllowsArbitraryLoads=true；LSRequiresIPhoneOS=true；UIBackgroundModes=audio；CFBundleURLTypes 保留 |
-| ios_project_patch.py | ios/Runner.xcodeproj/project.pbxproj | PRODUCT_BUNDLE_IDENTIFIER=com.dongman.gongheguo；IPHONEOS_DEPLOYMENT_TARGET=13.0；TARGETED_DEVICE_FAMILY=1,2；DEVELOPMENT_TEAM 占位；CODE_SIGN_STYLE=Automatic；ENABLE_BITCODE=NO |
+| ios_plist_patch.py | ios/Runner/Info.plist | CFBundleDisplayName=动漫共和国；CFBundleIdentifier=com.dongman.gongheguo；MinimumOSVersion=15.0；CFBundleShortVersionString=2.4.7；CFBundleVersion=20407；ITSAppUsesNonExemptEncryption=false；NSAppTransportSecurity.NSAllowsArbitraryLoads=true；LSRequiresIPhoneOS=true；UIBackgroundModes=audio；CFBundleURLTypes 保留 |
+| ios_project_patch.py | ios/Runner.xcodeproj/project.pbxproj | PRODUCT_BUNDLE_IDENTIFIER=com.dongman.gongheguo；IPHONEOS_DEPLOYMENT_TARGET=15.0；TARGETED_DEVICE_FAMILY=1,2；DEVELOPMENT_TEAM 占位；CODE_SIGN_STYLE=Automatic；ENABLE_BITCODE=NO |
 | ios_icon_gen.py | ios/Runner/Assets.xcassets/AppIcon.appiconset/ | 全套 iPhone / iPad 尺寸 PNG 与 Contents.json，含 Icon-App-1024x1024@1x.png；原图标备份在交付目录 ios_icon_backup/ |
 | ios_dart_patch.py | lib/ 与 assets/preset/ | 品牌文案「热播榜」「动漫共和国」「搜索你感兴趣的内容」；assets/preset/plugins.json 共 11 条规则；assets/preset/rules_manifest.json 中 rule_count=11；3 张皮肤资源 assets/skin/home_light.png、home_dark.png、splash_bottom.png |
 
@@ -196,7 +196,7 @@ python make_unsigned_ipa.py --selftest
 - push 到 `main` 且改动命中 `ios/**`、`lib/**`、`assets/**`、`pubspec.yaml`、`pubspec.lock`、`ipa_tools/**`、workflow 本身时自动按流程 C 构建。
 - 每次构建跑 `ipa_tools/verify_ipa.py --ipa <产物>` 逐条断言，并把 `shasum -a 256` 结果写成 `SHA256.txt` 一起上传，artifact 名 `动漫共和国-iOS-<run_number>`，保留 30 天。
 
-runner 上固定装 Flutter `3.50.1`（与 `D:/kazumi_toolchain` 一致）、`pod install --repo-update`、`IPHONEOS_DEPLOYMENT_TARGET = 13.0`、`TARGETED_DEVICE_FAMILY = "1,2"`。
+runner 上固定装 Flutter `3.50.1`（与 `D:/kazumi_toolchain` 一致）、`pod install --repo-update`、`IPHONEOS_DEPLOYMENT_TARGET = 15.0`、`TARGETED_DEVICE_FAMILY = "1,2"`。
 
 ```bash
 # 拿到归档后

@@ -266,7 +266,7 @@ def selftest():
             "CFBundleIdentifier": "com.dongman.gongheguo",
             "CFBundleShortVersionString": "2.4.7",
             "CFBundleVersion": "20407",
-            "MinimumOSVersion": "13.0",
+            "MinimumOSVersion": "15.0",
         }
         (app / "Info.plist").write_bytes(plistlib.dumps(info, fmt=plistlib.FMT_BINARY))
 

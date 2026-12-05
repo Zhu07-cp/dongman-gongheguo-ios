@@ -38,7 +38,7 @@ for _stream in (sys.stdout, sys.stderr):
 
 EXPECT_NAME = "动漫共和国"
 EXPECT_BUNDLE = "com.dongman.gongheguo"
-EXPECT_MINOS = "13.0"
+EXPECT_MINOS = "15.0"
 EXPECT_VERSION = "2.4.7"
 EXPECT_BUILD = "20407"
 
@@ -326,7 +326,7 @@ def main():
     ap.add_argument("--ipa", help="待校验的 .ipa 路径; 不给定时只打印 usage 并跑内建自检")
     ap.add_argument("--expect-name", default=EXPECT_NAME, help="期望的 CFBundleDisplayName, 默认 动漫共和国")
     ap.add_argument("--expect-bundle-id", default=EXPECT_BUNDLE, help="期望的 CFBundleIdentifier, 默认 com.dongman.gongheguo")
-    ap.add_argument("--expect-min-os", default=EXPECT_MINOS, help="期望的 MinimumOSVersion, 默认 13.0")
+    ap.add_argument("--expect-min-os", default=EXPECT_MINOS, help="期望的 MinimumOSVersion, 默认 15.0")
     ap.add_argument("--expect-version", default=EXPECT_VERSION, help="期望的 CFBundleShortVersionString, 默认 2.4.7")
     ap.add_argument("--expect-build", default=EXPECT_BUILD, help="期望的 CFBundleVersion, 默认 20407")
     opt = ap.parse_args()
