@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>动漫共和国 · 影视风首页视觉预览</title>
+<!--
+  口径说明（供汇总对齐，不影响渲染）：
+  本稿 = 现状态 CinematicHome 的排版结构（popular_page.dart:58 → cinematic_home.dart）
+       + 用户截图指定的「影视风插画 Hero」视觉层（1:1 复刻截图）。
+  已对齐现状态 dart 色值（cinematic_home.dart @ 21:54:57 快照）：
+    品牌蓝 #0083FF（:14）—— 搜索框描边 / tab 下划线 / 章节竖条 / 进度条
+    kBrandCyan #31C8FB（:15）、kDarkPage #121212（:17）
+    页面底 _pageBg = dark #121212 / light #FFFFFF（:45-46、:58/:60），
+      不再是写死 Colors.white 双层；本稿按截图取 light 白底，与 light _pageBg 一致
+    标题色 light #101418 / dark Colors.white（:47-48）；
+      副标题 light #8A94A6 / dark #B0B6C0（:49-50）；本稿按截图取 light 两值
+    Hero 标题 Colors.white（:199）、搜索图标 white70（:248）、搜索框底 #0B1118（:241）
+    榜单徽章 #F5333F / #FF7A18 / #FFC531（:371-373）
+    Hero 遮罩现拆两层：:144-165 顶部 28% 蓝色光晕
+      （dark #203565 40%→透明、light #C7E2FF 40%→透明，顶部不再压暗）、
+      :166-183 底部羽化 0x000B1118→0x330B1118→0xB30B1118→_pageBg（stops 0/.45/.78/1，
+      底部不再全不透明替换，与本稿渐白过渡一致）
+    皮肤图按明暗切 assets/skin/home_dark.png / home_light.png（:135-138）
+    Hero 360px、CustomScrollView 结构、榜单与网格布局未变
+  顶部光晕已实现但属近似值（40% alpha 叠加，非 1:1 还原）：
+    叠 home_dark.png 顶色 #203565 → 渲染 #203565，差 (0,0,0) ✅ dark 同色无偏差；
+    叠 home_light.png 顶色 #E2ECFC → 渲染 #D7E8FD，差 (-11,-4,+1) 略偏蓝；
+    叠纯 #121212（动漫插画版 dark）→ 渲染 #182033，差 (-8,-21,-50) 明显偏灰暗。
+    light 现用 #C7E2FF（light me 左上最浓值）；按页面区分应为首页 #E2ECFC、任务页 #CEE0FD。
+    menu.dart:150 已由 colorScheme.primaryContainer 改为 Theme.of(context).scaffoldBackgroundColor，
+    首屏底板遮蔽同步销项；app_theme.dart mtime 仍 21:52:41 未动。
+    ARGB 形式说明：代码用带 alpha 的 0x66203665（#203565@40%）、0x66C7E2FF（#C7E2FF@40%），
+      字面搜 #203565 / #C7E2FF 搜不到属搜索形式问题，不是未实现；
+      :174 顶部 stop 已改 Color(0x000B1118) 透明以露出蓝晕。
+    :144-165 蓝色光晕层与 :166-183 底部羽化/压暗层（:174-176 仍用 0B1118 系、
+      :177 收尾 _pageBg）是两层不同东西，叠放不冲突，勿把后者当成光晕未实现的证据。
+  工程现值 C（唯一权威源 D:\kazumi_toolchain\proj\lib\utils\app_theme.dart，
+    快照 @ 2026-12-04 21:55；mtime 链路 app_theme.dart 21:52:41 → app_widget.dart 21:54:13
+    → theme_settings_page.dart 21:55:06 → utils/theme.dart 21:55:21；
+    app_widget.dart 291 行 / md5 c2edd16cdb37，:132-143 仅委托 buildAppTheme，
+    文件内 navigationBarTheme/AppBarTheme/indicatorColor/1C1F26/1E2630 零命中）：
+    :7-10 常量 kBrandThemeColor #0083FF / kAccentCyan #31C8FB /
+      kDarkBackground #121212 / kLightBackground #FFFFFF；
+    :20-23 background dark #121212 / light #FFFFFF、surface dark #1C1F26 / light #FFFFFF、
+      muted #878992；:28-41 scheme.copyWith，primaryContainer #1E2630/#F0F5FF(:36-37)；
+    :54-77 navigationBarTheme：选中图标 #31C8FB(:63)、选中文字 #0083FF(:70)、
+      indicator 显式 Color(0x330083FF) 即 #0083FF@20%(:57)、未选中 #878992(:22)、
+      栏底 background dark #121212 / light #FFFFFF(:55)、
+      elevation 0 / height 64 / surfaceTint transparent；
+    oledDarkTheme 已由 #0B1118 改为 #121212（utils/theme.dart:9/:14）
+  导航口径（本稿为首页单页，不含底栏，仅备查）：现状态 = 单色 #31C8FB 选中图标
+    （app_theme.dart:60-66 WidgetStateProperty 只能给单色 + 显式 indicator Color(0x330083FF)）；
+    目标态 B = APK 皮肤原值青蓝渐变 #20A9FF→#31C8FB→#3DE5F7 + 镂空图标，
+    为当前唯一剩余皮肤缺口（顶部光晕已实现为近似值、首屏底板遮蔽已销项）。
+  三套口径：A 用户截图视觉层（本稿采用，1:1 复刻，不随 dart 主题重构改动）；
+    B APK 皮肤目标态（待补缺口仅一项：导航青蓝渐变 + 镂空图标）；
+    C 工程现值 @ 2026-12-04 21:55（唯一来源 app_theme.dart，已合并成一套）。
+    底色 #121212/#FFFFFF、品牌 #0083FF、实现取值 0.25 三项不变。
+  旧值已作废（21:42 / 21:50 历史快照；21:50–21:52 接入前窗口期的
+    「app_theme.dart 孤儿 / 7 字段老 ThemeData / 两份实现分歧」在 21:55 后亦不成立）：
+    导航选中 #00C8FF、dark surface #101B26、导航未选中 #8794A6/#8A94A6、
+    NavigationBar 栏底取 surface、oledDarkTheme #0B1118、写死 Colors.white 双层底、
+    Hero 遮罩 0xFF0B1118 全不透明；
+    cinematic_home.dart 的 light 卡片副标题 #8A94A6 与 Hero 深色基色 #0B1118 仍有效，勿混。
+  差异项（本稿按截图，与现状态 dart 的有意差异）：
+    Hero 高度按截图取 420px（真机 cinematic_home.dart 为 360 逻辑像素）；
+    Hero 顶部按截图保留深色压暗（dart :144-165 现为 28% 蓝色光晕、顶部不压暗）；
+    插画按任务要求用纯 CSS 渐变模拟，未引用 assets/skin/home_dark.png / home_light.png；
+    本稿 Hero 遮罩按截图取 7 stops rgba(11,17,24,α) 近似，仅作视觉层还原，
+      非 dart :166-183 的 4 stops 参数（0/.45/.78/1），不随实现参数同步。
+  兜底素材按 alpha 合成时的实色基调为 #59575B (89,87,91)（归属 splash_bottom.png 768x767，
+    alpha=0 像素占 19.2%；alpha>=200 像素占 79.6%，该区均值色即 #59575B）；
+    #7A797C 仅是白底合成后的全图均值，不可当实色填充；左下 #04A5B5 / 右下 #48453C 为局部色块。
+    home_dark.png / home_light.png（1125x2436）alpha 全 255 完全不透明，无需底色承接透明区。
+-->
+<style>
+  :root{
+    --blue:#0083FF;
+    --ink:#101418;
+    --muted:#8A94A6;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    min-height:100%;
+    background:#e9ebef;
+    background-image:radial-gradient(1100px 620px at 50% -12%,#f6f8fc 0%,#e6e9ef 62%,#dfe3ea 100%);
+    display:flex;flex-direction:column;align-items:center;
+    padding:26px 16px 72px;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+  .page-note{
+    display:flex;align-items:center;gap:9px;
+    font-size:13px;color:#666e80;letter-spacing:.7px;margin-bottom:17px;
+    user-select:none;
+  }
+  .page-note::before{
+    content:"";width:6px;height:6px;border-radius:50%;
+    background:var(--blue);box-shadow:0 0 0 3px rgba(0,131,255,.15);
+  }
+  .phone{
+    position:relative;
+    width:393px;height:852px;flex:0 0 auto;
+    background:#fff;border-radius:8px;overflow:hidden;
+    box-shadow:0 26px 64px rgba(26,32,54,.24),0 5px 16px rgba(26,32,54,.10),0 0 0 1px rgba(255,255,255,.7) inset;
+  }
+
+  /* ---------- 沉浸式 Hero ---------- */
+  .hero{position:relative;height:420px;overflow:hidden;background:#4a3f6e;}
+  .hero-art{
+    position:absolute;inset:0;
+    background:
+      radial-gradient(62% 40% at 16% 5%,rgba(126,158,232,.66),transparent 70%),
+      radial-gradient(58% 42% at 84% 10%,rgba(255,174,206,.60),transparent 72%),
+      radial-gradient(74% 46% at 50% 30%,rgba(178,132,226,.46),transparent 76%),
+      radial-gradient(88% 52% at 48% 88%,rgba(255,198,176,.34),transparent 74%),
+      radial-gradient(40% 30% at 8% 62%,rgba(96,140,220,.40),transparent 78%),
+      linear-gradient(168deg,#2e3058 0%,#544a86 21%,#8565a3 43%,#b47aa6 61%,#d398a9 77%,#7c7199 100%);
+  }
+  .hero-art::before{
+    content:"";position:absolute;inset:0;
+    background:
+      repeating-linear-gradient(112deg,rgba(255,255,255,.045) 0 2px,transparent 2px 26px),
+      repeating-linear-gradient(68deg,rgba(20,14,50,.05) 0 3px,transparent 3px 34px);
+  }
+  /* 远处楼宇剪影 */
+  .city{
+    position:absolute;left:-4%;right:-4%;bottom:12%;height:40%;
+    display:flex;align-items:flex-end;gap:5px;opacity:.30;
+    filter:blur(.4px);
+  }
+  .city i{
+    flex:1;border-radius:2px 2px 0 0;
+    background:linear-gradient(180deg,rgba(58,44,96,.15),rgba(22,16,48,.92));
+  }
+  .city i:nth-child(1){height:44%}
+  .city i:nth-child(2){height:66%}
+  .city i:nth-child(3){height:36%}
+  .city i:nth-child(4){height:78%}
+  .city i:nth-child(5){height:52%}
+  .city i:nth-child(6){height:88%}
+  .city i:nth-child(7){height:40%}
+  .city i:nth-child(8){height:70%}
+  .city i:nth-child(9){height:48%}
+  .city i:nth-child(10){height:82%}
+  .city i:nth-child(11){height:38%}
+  .city i:nth-child(12){height:60%}
+  /* 人物氛围色块 */
+  .fig{position:absolute;filter:blur(4px);border-radius:48% 48% 42% 42%;}
+  .fig-main{
+    left:31%;top:23%;width:126px;height:206px;
+    background:linear-gradient(158deg,rgba(58,38,92,.96),rgba(120,52,88,.92) 52%,rgba(24,20,48,.97));
+    box-shadow:0 0 46px rgba(184,124,224,.40);
+  }
+  .fig-hair-main{
+    left:29%;top:17%;width:138px;height:112px;border-radius:50%;
+    background:radial-gradient(circle at 42% 34%,rgba(196,166,238,.92),rgba(112,84,172,.88) 58%,rgba(58,40,96,.85));
+    filter:blur(6px);
+  }
+  .fig-red{
+    left:35%;top:52%;width:76px;height:96px;border-radius:40% 40% 46% 46%;
+    background:linear-gradient(150deg,rgba(214,58,66,.95),rgba(122,24,42,.92));filter:blur(5px);
+  }
+  .fig-pink{
+    left:56%;top:28%;width:112px;height:172px;
+    background:linear-gradient(158deg,rgba(246,168,202,.90),rgba(150,76,132,.88) 55%,rgba(38,26,60,.94));
+    box-shadow:0 0 40px rgba(255,168,205,.34);
+  }
+  .fig-hair-pink{
+    left:54%;top:22%;width:126px;height:96px;border-radius:50%;
+    background:radial-gradient(circle at 46% 36%,rgba(255,206,228,.94),rgba(232,140,182,.86) 60%,rgba(112,62,110,.82));
+    filter:blur(6px);
+  }
+  .fig-left{
+    left:5%;top:47%;width:88px;height:136px;
+    background:linear-gradient(160deg,rgba(186,158,224,.80),rgba(74,48,112,.86));
+  }
+  .fig-right{
+    left:81%;top:44%;width:92px;height:146px;
+    background:linear-gradient(160deg,rgba(232,152,176,.82),rgba(168,42,66,.86));
+  }
+  /* 面部与垂发层次：让氛围色块更接近人物轮廓 */
+  .strand{position:absolute;width:17px;height:138px;border-radius:46%;filter:blur(5px);}
+  .st-main-l{left:33%;top:30%;transform:rotate(9deg);
+    background:linear-gradient(180deg,rgba(178,142,224,.94),rgba(78,48,128,.70));}
+  .st-main-r{left:51%;top:30%;transform:rotate(-9deg);
+    background:linear-gradient(180deg,rgba(168,132,216,.92),rgba(70,42,118,.68));}
+  .st-pink-l{left:57%;top:34%;transform:rotate(8deg);
+    background:linear-gradient(180deg,rgba(250,178,208,.92),rgba(140,66,116,.68));}
+  .st-pink-r{left:72%;top:34%;transform:rotate(-8deg);
+    background:linear-gradient(180deg,rgba(246,166,200,.90),rgba(132,58,108,.68));}
+  .face{position:absolute;border-radius:50% 50% 46% 46%;filter:blur(4px);opacity:.72;}
+  .face-main{left:39%;top:34%;width:42px;height:50px;
+    background:radial-gradient(circle at 50% 34%,rgba(255,222,214,.90),rgba(214,166,190,.78));}
+  .face-pink{left:62%;top:38%;width:40px;height:46px;
+    background:radial-gradient(circle at 50% 34%,rgba(255,226,220,.88),rgba(226,158,182,.76));}
+  .glow{position:absolute;border-radius:50%;filter:blur(16px);pointer-events:none;}
+  .g1{left:22%;top:30%;width:70px;height:70px;background:rgba(180,220,255,.42);}
+  .g2{left:68%;top:20%;width:88px;height:88px;background:rgba(255,196,226,.40);}
+  .g3{left:44%;top:66%;width:120px;height:60px;background:rgba(255,214,190,.30);}
+  .spark{position:absolute;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 8px rgba(255,255,255,.8);}
+  .s1{left:24%;top:20%;width:3px;height:3px;}
+  .s2{left:73%;top:38%;width:2px;height:2px;}
+  .s3{left:12%;top:34%;width:2px;height:2px;}
+  .s4{left:61%;top:15%;width:3px;height:3px;}
+  .s5{left:88%;top:27%;width:2px;height:2px;}
+  /* 插画水印 */
+  .watermark{
+    position:absolute;left:0;right:0;top:60%;text-align:center;pointer-events:none;
+    font-family:Georgia,"Times New Roman",serif;font-style:italic;
+    font-size:25px;letter-spacing:3px;color:rgba(255,255,255,.24);
+    text-shadow:0 2px 14px rgba(255,255,255,.18);
+  }
+  .watermark em{display:block;margin-top:1px;font-size:19px;letter-spacing:7px;color:rgba(255,255,255,.20);}
+  /* 上下深色渐变 + 底部过渡到白 */
+  .hero-shade{
+    position:absolute;inset:0;
+    background:linear-gradient(180deg,
+      rgba(11,17,24,.60) 0%,
+      rgba(11,17,24,.36) 13%,
+      rgba(11,17,24,.08) 32%,
+      rgba(11,17,24,0) 50%,
+      rgba(11,17,24,.18) 68%,
+      rgba(11,17,24,.44) 81%,
+      rgba(11,17,24,.48) 88%,
+      rgba(140,146,158,.44) 94%,
+      rgba(255,255,255,.92) 98%,
+      #ffffff 100%);
+  }
+
+  /* ---------- 状态栏 ---------- */
+  .statusbar{
+    position:absolute;top:0;left:0;right:0;height:34px;z-index:6;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 15px 0 18px;color:#fff;
+  }
+  .sb-left{display:flex;align-items:center;gap:9px;}
+  .sb-time{font-size:14px;font-weight:700;letter-spacing:.3px;text-shadow:0 1px 3px rgba(0,0,0,.45);}
+  .sb-notice{display:flex;align-items:center;gap:4px;}
+  .nc{
+    width:13px;height:13px;border-radius:3px;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:9px;font-weight:800;line-height:1;color:#fff;
+    box-shadow:0 1px 2px rgba(0,0,0,.25);
+  }
+  .nc1{background:#3b6dff;}
+  .nc2{background:#f5bd3a;color:#4a3200;}
+  .nc3{background:#48a6f0;}
+  .sb-right{display:flex;align-items:center;gap:5px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));}
+
+  /* ---------- 搜索框 ---------- */
+  .search-row{
+    position:absolute;top:47px;left:16px;right:16px;z-index:6;
+    display:flex;align-items:center;gap:13px;
+  }
+  .search{
+    flex:1;min-width:0;height:38px;border-radius:999px;
+    border:1px solid var(--blue);
+    background:rgba(11,17,24,.30);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    display:flex;align-items:center;gap:9px;padding:0 14px;
+    box-shadow:0 2px 10px rgba(0,0,0,.14),inset 0 0 0 1px rgba(0,131,255,.10);
+  }
+  .search .ph{
+    font-size:13px;color:rgba(255,255,255,.70);letter-spacing:.3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .icon-btn{
+    flex:0 0 auto;width:24px;height:24px;
+    display:flex;align-items:center;justify-content:center;
+    filter:drop-shadow(0 1px 3px rgba(0,0,0,.45));
+  }
+
+  /* ---------- 分类 Tab ---------- */
+  .tabs{
+    position:absolute;top:103px;left:18px;right:18px;z-index:6;
+    display:flex;align-items:flex-end;justify-content:space-between;
+  }
+  .tab{
+    position:relative;padding-bottom:9px;white-space:nowrap;
+    font-size:15px;font-weight:400;color:rgba(255,255,255,.84);
+    text-shadow:0 1px 5px rgba(0,0,0,.40);
+  }
+  .tab.active{font-size:18px;font-weight:800;color:#fff;}
+  .tab.active::after{
+    content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:0;
+    width:20px;height:3px;border-radius:3px;background:var(--blue);
+    box-shadow:0 0 8px rgba(0,131,255,.75);
+  }
+
+  /* ---------- Hero 文案 ---------- */
+  .hero-copy{position:absolute;left:16px;right:16px;bottom:40px;z-index:6;}
+  .hero-title{
+    font-size:22px;font-weight:800;color:#fff;letter-spacing:.6px;line-height:1.32;
+    text-shadow:0 2px 14px rgba(0,0,0,.62);
+  }
+  .hero-sub{
+    margin-top:7px;font-size:11.5px;color:rgba(255,255,255,.70);letter-spacing:.5px;
+    text-shadow:0 1px 7px rgba(0,0,0,.48);
+  }
+
+  /* ---------- 白色内容区 ---------- */
+  .content{position:relative;background:#fff;padding:6px 14px 0;}
+  .section{margin-top:14px;}
+  .section-title{
+    display:flex;align-items:center;gap:7px;margin-bottom:12px;
+    font-size:16px;font-weight:800;color:var(--ink);letter-spacing:.3px;
+  }
+  .bar{
+    width:3px;height:15px;border-radius:2px;background:var(--blue);
+    box-shadow:0 0 6px rgba(0,131,255,.32);
+  }
+  .cards{display:flex;gap:10px;}
+  .card{flex:0 0 108px;min-width:0;}
+  .poster{
+    position:relative;height:205px;border-radius:8px;overflow:hidden;
+    box-shadow:0 3px 11px rgba(20,26,50,.16);
+  }
+  .poster::after{
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(180deg,rgba(0,0,0,.22) 0%,transparent 28%,transparent 62%,rgba(0,0,0,.38) 100%);
+  }
+  .p1{background:
+    radial-gradient(68% 44% at 72% 26%,rgba(92,192,255,.78),transparent 70%),
+    radial-gradient(62% 42% at 20% 78%,rgba(40,110,220,.72),transparent 72%),
+    linear-gradient(160deg,#0b1230 0%,#182a5c 38%,#2b1c4a 72%,#070c22 100%);}
+  .p2{background:
+    radial-gradient(64% 44% at 28% 28%,rgba(64,174,255,.82),transparent 70%),
+    radial-gradient(70% 46% at 82% 80%,rgba(10,62,164,.82),transparent 72%),
+    linear-gradient(155deg,#06122e 0%,#123a86 45%,#0a1c4a 100%);}
+  .p3{background:
+    radial-gradient(60% 40% at 66% 24%,rgba(255,72,58,.58),transparent 70%),
+    radial-gradient(66% 46% at 24% 76%,rgba(20,142,152,.64),transparent 72%),
+    linear-gradient(160deg,#2a0714 0%,#5c1226 40%,#0d2430 100%);}
+  .p4{background:
+    radial-gradient(64% 42% at 36% 26%,rgba(180,140,240,.72),transparent 70%),
+    radial-gradient(60% 44% at 78% 78%,rgba(40,90,180,.72),transparent 72%),
+    linear-gradient(160deg,#171038 0%,#3a2a72 46%,#101a3e 100%);}
+  .p5{background:
+    radial-gradient(64% 42% at 30% 30%,rgba(120,220,210,.62),transparent 70%),
+    linear-gradient(160deg,#062a2c 0%,#125b62 48%,#0a1e36 100%);}
+  .p6{background:
+    radial-gradient(64% 42% at 70% 26%,rgba(255,150,90,.62),transparent 70%),
+    linear-gradient(160deg,#2a1408 0%,#7a3418 46%,#20122c 100%);}
+  .p7{background:
+    radial-gradient(64% 42% at 34% 26%,rgba(180,190,255,.60),transparent 70%),
+    linear-gradient(160deg,#101a3a 0%,#2b3c7a 48%,#131028 100%);}
+  .rank{
+    position:absolute;top:0;left:9px;z-index:3;
+    width:22px;height:29px;
+    display:flex;align-items:flex-start;justify-content:center;padding-top:3px;
+    font-size:13px;font-weight:800;color:#fff;
+    clip-path:polygon(0 0,100% 0,100% 100%,50% 79%,0 100%);
+    text-shadow:0 1px 2px rgba(0,0,0,.28);
+  }
+  .r1{background:#F5333F;}
+  .r2{background:#FF7A18;}
+  .r3{background:#FFC531;}
+  .r4{background:#8A94A6;}
+  .poster-name{
+    position:absolute;left:0;right:0;bottom:17px;z-index:2;text-align:center;
+    font-size:21px;font-weight:800;font-style:italic;letter-spacing:3px;
+    color:rgba(255,255,255,.94);
+    text-shadow:0 2px 10px rgba(0,0,0,.72),0 0 2px rgba(0,0,0,.5);
+  }
+  .card-name{
+    margin-top:8px;font-size:15px;font-weight:700;color:#101418;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .card-meta{
+    margin-top:4px;font-size:11px;color:var(--muted);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .section.recent{margin-top:46px;}
+  .section.recent .poster{height:132px;}
+  .section.recent .poster-name{font-size:17px;bottom:12px;}
+</style>
+</head>
+<body>
+
+  <div class="page-note">改版后首页视觉预览 · 排版结构不改，只换视觉层</div>
+
+  <div class="phone">
+
+    <!-- ============ Hero ============ -->
+    <div class="hero">
+      <div class="hero-art"></div>
+      <div class="city">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="fig fig-main"></div>
+      <div class="fig fig-hair-main"></div>
+      <div class="fig fig-red"></div>
+      <div class="fig fig-pink"></div>
+      <div class="fig fig-hair-pink"></div>
+      <div class="fig fig-left"></div>
+      <div class="fig fig-right"></div>
+      <div class="strand st-main-l"></div><div class="strand st-main-r"></div>
+      <div class="strand st-pink-l"></div><div class="strand st-pink-r"></div>
+      <div class="face face-main"></div><div class="face face-pink"></div>
+      <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+      <div class="spark s1"></div><div class="spark s2"></div><div class="spark s3"></div>
+      <div class="spark s4"></div><div class="spark s5"></div>
+      <div class="watermark">BanG Dream!<em>Ave Mujica</em></div>
+      <div class="hero-shade"></div>
+
+      <!-- 状态栏 -->
+      <div class="statusbar">
+        <div class="sb-left">
+          <span class="sb-time">21:38</span>
+          <span class="sb-notice">
+            <span class="nc nc1">M</span>
+            <span class="nc nc2">贰</span>
+            <span class="nc nc3">云</span>
+          </span>
+        </div>
+        <div class="sb-right">
+          <svg width="16" height="12" viewBox="0 0 20 14" fill="#fff" aria-label="WiFi">
+            <path d="M10 13.4l2.7-3.3a4.2 4.2 0 0 0-5.4 0L10 13.4z"/>
+            <path d="M10 6.1c2.1 0 4 .8 5.5 2.1l1.7-2.1A11.2 11.2 0 0 0 10 3.1c-2.8 0-5.3 1.1-7.2 3l1.7 2.1A8 8 0 0 1 10 6.1z"/>
+            <path d="M10 .2C6.4.2 3.1 1.5.5 3.8l1.7 2.1A9.8 9.8 0 0 1 10 3.1c3 0 5.8 1.1 7.8 2.8l1.7-2.1A13.5 13.5 0 0 0 10 .2z"/>
+          </svg>
+          <svg width="16" height="12" viewBox="0 0 16 13" fill="#fff" aria-label="信号">
+            <path d="M13.6 1v11h-2.1V1h2.1zM9.9 4v8H7.8V4h2.1zM6.2 7v5H4.1V7h2.1zM2.5 9.4v2.6H.4V9.4h2.1z"/>
+          </svg>
+          <svg width="24" height="13" viewBox="0 0 24 13" aria-label="电量">
+            <rect x=".6" y="1" width="19.4" height="11" rx="2.4" fill="none" stroke="#fff" stroke-width="1.2"/>
+            <rect x="2.2" y="2.6" width="14.2" height="7.8" rx="1.3" fill="#fff"/>
+            <path d="M21.6 4.4a2.6 2.6 0 0 1 0 4.2V4.4z" fill="#fff"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 搜索框 -->
+      <div class="search-row">
+        <div class="search">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="#e9edfa" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="8.6" cy="8.6" r="5.9"/>
+            <path d="M13 13l4.4 4.4"/>
+          </svg>
+          <span class="ph">搜索你感兴趣的内容...</span>
+        </div>
+        <div class="icon-btn">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4.5" width="16" height="16" rx="2.4"/>
+            <path d="M3 9.2h16M7.5 2.8v3.4M14.5 2.8v3.4"/>
+            <path d="M6.8 13h3.4M6.8 16.4h6.2"/>
+            <circle cx="17.4" cy="17.4" r="4.1" fill="#0B1118" stroke="#fff" stroke-width="1.4"/>
+            <path d="M17.4 15.3v2.3l1.5.9" stroke-width="1.3"/>
+          </svg>
+        </div>
+        <div class="icon-btn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="8.6"/>
+            <path d="M12 7.1v5.3l3.4 2"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 分类 Tab -->
+      <div class="tabs">
+        <span class="tab active">推荐</span>
+        <span class="tab">日漫</span>
+        <span class="tab">国漫</span>
+        <span class="tab">剧场</span>
+        <span class="tab">美漫</span>
+        <span class="tab">特摄</span>
+      </div>
+
+      <!-- Hero 文案 -->
+      <div class="hero-copy">
+        <div class="hero-title">以假面为序，奏响命运乐章</div>
+        <div class="hero-sub">BanG Dream! Ave Mujica · 假面之下，命运交响 · 每周更新</div>
+      </div>
+    </div>
+
+    <!-- ============ 内容区 ============ -->
+    <div class="content">
+
+      <!-- 热播榜 -->
+      <div class="section">
+        <div class="section-title"><span class="bar"></span>热播榜</div>
+        <div class="cards">
+          <div class="card">
+            <div class="poster p1"><span class="rank r1">1</span><span class="poster-name">仙逆</span></div>
+            <div class="card-name">仙逆</div>
+            <div class="card-meta">169|周日18:40更</div>
+          </div>
+          <div class="card">
+            <div class="poster p2"><span class="rank r2">2</span><span class="poster-name">沧元图</span></div>
+            <div class="card-name">沧元图</div>
+            <div class="card-meta">106|周五10:00更</div>
+          </div>
+          <div class="card">
+            <div class="poster p3"><span class="rank r3">3</span><span class="poster-name">光阴之外</span></div>
+            <div class="card-name">光阴之外</div>
+            <div class="card-meta">50|周六10:00更</div>
+          </div>
+          <div class="card">
+            <div class="poster p4"><span class="poster-name">葬送</span></div>
+            <div class="card-name">葬送的芙莉莲</div>
+            <div class="card-meta">32|周四22:00更</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 近期更新日漫 -->
+      <div class="section recent">
+        <div class="section-title"><span class="bar"></span>近期更新日漫</div>
+        <div class="cards">
+          <div class="card">
+            <div class="poster p5"><span class="poster-name">芙莉莲</span></div>
+            <div class="card-name">葬送的芙莉莲</div>
+            <div class="card-meta">32|周四22:00更</div>
+          </div>
+          <div class="card">
+            <div class="poster p6"><span class="poster-name">咒术</span></div>
+            <div class="card-name">咒术回战</div>
+            <div class="card-meta">24|周五00:30更</div>
+          </div>
+          <div class="card">
+            <div class="poster p7"><span class="poster-name">鬼灭</span></div>
+            <div class="card-name">鬼灭之刃</div>
+            <div class="card-meta">18|周日23:00更</div>
+          </div>
+          <div class="card">
+            <div class="poster p1"><span class="poster-name">迷宫</span></div>
+            <div class="card-name">迷宫饭</div>
+            <div class="card-meta">12|周三21:00更</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

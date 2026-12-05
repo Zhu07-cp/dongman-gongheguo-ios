@@ -1,0 +1,95 @@
+{
+  "source_url": "https://raw.gitcode.com/gh_mirrors/ka/KazumiRules/raw/main/index.json",
+  "repository": "https://github.com/Predidit/KazumiRules",
+  "fetched_at": "2026-12-04T10:00:01Z",
+  "rule_count": 11,
+  "index_count": 11,
+  "rules": [
+    {
+      "name": "7sefun",
+      "version": "1.3",
+      "file": "7sefun.json",
+      "bytes": 525,
+      "channel": "raw.gitcode.com"
+    },
+    {
+      "name": "AGE",
+      "version": "1.6",
+      "file": "AGE.json",
+      "bytes": 551,
+      "channel": "raw.gitcode.com"
+    },
+    {
+      "name": "dalvdm",
+      "version": "1.2",
+      "file": "dalvdm.json",
+      "bytes": 942,
+      "channel": "raw.gitcode.com"
+    },
+    {
+      "name": "DM84",
+      "version": "1.4",
+      "file": "DM84.json",
+      "bytes": 485,
+      "channel": "raw.gitcode.com"
+    },
+    {
+      "name": "giriGiriLove",
+      "version": "2.7",
+      "file": "giriGiriLove.json",
+      "bytes": 1638,
+      "channel": "raw.gitcode.com"
+    },
+    {
+      "name": "LMM",
+      "version": "2.5",
+      "file": "LMM.json",
+      "bytes": 1021,
+      "channel": "raw.gitcode.com"
+    },
+    {
+      "name": "mgnacg",
+      "version": "1.2",
+      "file": "mgnacg.json",
+      "bytes": 808,
+      "channel": "raw.gitcode.com"
+    },
+    {
+      "name": "moonci",
+      "version": "1.1",
+      "file": "moonci.json",
+      "bytes": 1309,
+      "channel": "raw.gitcode.com"
+    },
+    {
+      "name": "mutefun",
+      "version": "1.6",
+      "file": "mutefun.json",
+      "bytes": 1131,
+      "channel": "raw.gitcode.com"
+    },
+    {
+      "name": "xfdmneo",
+      "version": "1.1",
+      "file": "xfdmneo.json",
+      "bytes": 637,
+      "channel": "raw.gitcode.com"
+    },
+    {
+      "name": "xfdmnext",
+      "version": "1.1",
+      "file": "xfdmnext.json",
+      "bytes": 1927,
+      "channel": "raw.gitcode.com"
+    }
+  ],
+  "failed": [],
+  "cross_check": {
+    "channel": "gitcode (raw.gitcode.com/gh_mirrors/ka/KazumiRules/raw/main/)",
+    "index_url": "https://raw.gitcode.com/gh_mirrors/ka/KazumiRules/raw/main/index.json",
+    "index_names_match": true,
+    "rule_count_verified": 11,
+    "all_rule_objects_equal": true,
+    "note": "备用通道重取 index.json 与 11 条规则，名称/版本及每个 JSON 对象与已落盘内容完全一致"
+  }
+}
