@@ -55,3 +55,6 @@ android/build/reports/problems/
 **/macos/Pods/
 **/ios/Podfile.lock
 **/macos/Podfile.lock
+
+# 本地幂等补丁备份，不入库
+*.pre-ios15.bak
