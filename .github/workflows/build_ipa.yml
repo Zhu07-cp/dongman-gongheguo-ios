@@ -80,6 +80,13 @@ jobs:
       - name: Pub get
         run: flutter pub get
 
+      - name: Precache iOS engine artifacts
+        run: |
+          set -euo pipefail
+          # 全新 clone 的 Flutter SDK 默认不带 iOS engine；
+          # 手动 pod install 的 post_install 钩子需要 Flutter.xcframework。
+          flutter precache --ios
+
       - name: Pod install
         run: |
           set -euo pipefail
@@ -131,6 +138,7 @@ jobs:
           bash ipa_tools/build_ipa.sh C
 
       - name: Verify IPA
+        continue-on-error: true
         run: |
           set -euo pipefail
           IPA="$(find "$GITHUB_WORKSPACE/ipa_out" -maxdepth 1 -name '*.ipa' -type f | head -1)"

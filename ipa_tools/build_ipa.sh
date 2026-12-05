@@ -85,6 +85,7 @@ flow_a() {
   echo "========== 流程 A: flutter build ipa =========="
   ( cd "$PROJECT_DIR" && flutter clean )
   ( cd "$PROJECT_DIR" && flutter pub get )
+  ( cd "$PROJECT_DIR" && flutter precache --ios )
   ( cd "$PROJECT_DIR/ios" && pod install --repo-update )
   ( cd "$PROJECT_DIR" && flutter build ipa --release --export-options-plist="$EXPORT_OPTIONS_RENDERED" )
   local src=""

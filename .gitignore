@@ -58,3 +58,4 @@ android/build/reports/problems/
 
 # 本地幂等补丁备份，不入库
 *.pre-ios15.bak
+*.pre-precache.bak
